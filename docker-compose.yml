@@ -1,0 +1,23 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: wpd
+      POSTGRES_PASSWORD: wpdpass
+      POSTGRES_DB: wpd_crm
+    # Bind to loopback only — reachable from the Node API on this host,
+    # not exposed to the public internet.
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - wpd_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U wpd -d wpd_crm"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+volumes:
+  wpd_pg_data:
